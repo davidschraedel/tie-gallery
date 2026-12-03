@@ -12,46 +12,39 @@ const { slides } = Astro.props;
 <section
   aria-label="Tie 2.0 Lookbook Gallery"
   aria-roledescription="carousel"
-  class="relative w-full"
+  class="relative w-full select-none"
 >
   <button
     id="pan-left"
     type="button"
-    aria-label="Pan gallery left"
-    class="hidden md:inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-low/95 text-light-primary border border-light-outline-variant shadow-[0_4px_16px_rgba(51,75,55,0.06)] transition-transform duration-diamond-toggle hover:scale-105 hover:bg-light-secondary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary absolute left-page-margin top-1/2 -translate-y-1/2 z-20"
+    aria-label="Previous look"
+    class="cursor-pointer hidden md:inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-low/95 text-light-primary border border-light-outline-variant shadow-[0_4px_16px_rgba(51,75,55,0.06)] transition-transform duration-diamond-toggle hover:scale-105 hover:bg-light-secondary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary absolute left-page-margin top-1/2 -translate-y-1/2 z-40"
   >
     <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
   </button>
 
   <div
-    id="gallery-track"
+    id="gallery-stage"
+    tabindex="0"
     aria-live="polite"
-    class="flex items-center gap-gutter-xl overflow-x-auto scroll-smooth no-scrollbar px-page-margin md:px-24 snap-x snap-mandatory cursor-grab active:cursor-grabbing"
+    class="relative w-full h-[380px] sm:h-[480px] md:h-[560px] flex items-center justify-center overflow-hidden touch-pan-y cursor-grab active:cursor-grabbing focus-visible:outline-none"
   >
     {slides.map((slide, index) => (
       <div
+        data-slide-index={index}
         role="group"
         aria-roledescription="slide"
         aria-label={`${index + 1} of ${slides.length}`}
-        class="shrink-0 w-[300px] sm:w-[380px] md:w-[440px] aspect-[3/4] snap-center bg-light-surface-container-low overflow-hidden"
+        class="gallery-slide absolute w-[285px] sm:w-[360px] md:w-[420px] aspect-[3/4] bg-light-surface-container-low overflow-hidden transition-[transform,opacity] duration-gallery-pan ease-gallery-pan will-change-transform"
       >
-        {typeof slide.src === 'string' ? (
-          <img
-            src={slide.src}
-            alt={slide.alt}
-            loading={index === 0 ? 'eager' : 'lazy'}
-            decoding="async"
-            class="w-full h-full object-cover object-top select-none pointer-events-none"
-          />
-        ) : (
-          <Image
-            src={slide.src}
-            alt={slide.alt}
-            widths={[440, 880]}
-            sizes="(min-width: 768px) 440px, (min-width: 640px) 380px, 300px"
-            class="w-full h-full object-cover object-top select-none pointer-events-none"
-          />
-        )}
+        <Image
+          src={slide.src}
+          alt={slide.alt}
+          widths={[420, 840]}
+          sizes="(min-width: 768px) 420px, (min-width: 640px) 360px, 285px"
+          loading={index < 3 || index >= slides.length - 2 ? 'eager' : 'lazy'}
+          class="w-full h-full object-cover object-top select-none pointer-events-none"
+        />
       </div>
     ))}
   </div>
@@ -59,8 +52,8 @@ const { slides } = Astro.props;
   <button
     id="pan-right"
     type="button"
-    aria-label="Pan gallery right"
-    class="hidden md:inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-low/95 text-light-primary border border-light-outline-variant shadow-[0_4px_16px_rgba(51,75,55,0.06)] transition-transform duration-diamond-toggle hover:scale-105 hover:bg-light-secondary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary absolute right-page-margin top-1/2 -translate-y-1/2 z-20"
+    aria-label="Next look"
+    class="cursor-pointer hidden md:inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-low/95 text-light-primary border border-light-outline-variant shadow-[0_4px_16px_rgba(51,75,55,0.06)] transition-transform duration-diamond-toggle hover:scale-105 hover:bg-light-secondary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary absolute right-page-margin top-1/2 -translate-y-1/2 z-40"
   >
     <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
   </button>
@@ -74,52 +67,139 @@ const { slides } = Astro.props;
     galleryController = new AbortController();
     const { signal } = galleryController;
 
-    const track = document.getElementById('gallery-track');
+    const stage = document.getElementById('gallery-stage');
     const panLeft = document.getElementById('pan-left');
     const panRight = document.getElementById('pan-right');
-    if (!track || !panLeft || !panRight) return;
+    const slideEls = Array.from(document.querySelectorAll<HTMLElement>('.gallery-slide'));
+    const total = slideEls.length;
+    if (!stage || total === 0) return;
 
-    const step = 472;
-    panLeft.addEventListener(
-      'click',
-      () => track.scrollBy({ left: -step, behavior: 'smooth' }),
-      { signal }
-    );
-    panRight.addEventListener(
-      'click',
-      () => track.scrollBy({ left: step, behavior: 'smooth' }),
-      { signal }
-    );
+    let activeIndex = 0;
 
-    let isDown = false;
-    let startX = 0;
-    let scrollLeft = 0;
+    function mod(n: number, m: number): number {
+      return ((n % m) + m) % m;
+    }
 
-    track.addEventListener(
-      'mousedown',
+    function render() {
+      for (let i = 0; i < total; i++) {
+        const el = slideEls[i];
+        let offset = i - activeIndex;
+        if (offset > total / 2) offset -= total;
+        if (offset < -total / 2) offset += total;
+
+        const abs = Math.abs(offset);
+
+        if (offset === 0) {
+          el.style.transform = 'translate3d(0%, 0, 0) scale(1)';
+          el.style.zIndex = '30';
+          el.style.opacity = '1';
+          el.style.pointerEvents = 'auto';
+          el.style.cursor = 'grab';
+          el.setAttribute('aria-hidden', 'false');
+        } else if (abs === 1) {
+          const dir = offset > 0 ? 1 : -1;
+          el.style.transform = `translate3d(${dir * 62}%, 0, 0) scale(0.82)`;
+          el.style.zIndex = '20';
+          el.style.opacity = '0.72';
+          el.style.pointerEvents = 'auto';
+          el.style.cursor = 'pointer';
+          el.setAttribute('aria-hidden', 'false');
+        } else if (abs === 2) {
+          const dir = offset > 0 ? 1 : -1;
+          el.style.transform = `translate3d(${dir * 108}%, 0, 0) scale(0.68)`;
+          el.style.zIndex = '10';
+          el.style.opacity = '0.38';
+          el.style.pointerEvents = 'auto';
+          el.style.cursor = 'pointer';
+          el.setAttribute('aria-hidden', 'true');
+        } else {
+          const dir = offset > 0 ? 1 : -1;
+          el.style.transform = `translate3d(${dir * 135}%, 0, 0) scale(0.56)`;
+          el.style.zIndex = '0';
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+          el.style.cursor = 'default';
+          el.setAttribute('aria-hidden', 'true');
+        }
+      }
+    }
+
+    function step(delta: number) {
+      activeIndex = mod(activeIndex + delta, total);
+      render();
+    }
+
+    render();
+
+    panLeft?.addEventListener('click', () => step(-1), { signal });
+    panRight?.addEventListener('click', () => step(1), { signal });
+
+    // Click a visible side slide to bring it to center
+    slideEls.forEach((el, i) => {
+      el.addEventListener(
+        'click',
+        () => {
+          if (dragMoved) return;
+          if (i !== activeIndex) {
+            activeIndex = i;
+            render();
+          }
+        },
+        { signal }
+      );
+    });
+
+    // Keyboard navigation
+    stage.addEventListener(
+      'keydown',
       (e) => {
-        isDown = true;
-        startX = e.pageX - track.offsetLeft;
-        scrollLeft = track.scrollLeft;
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          step(-1);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          step(1);
+        }
+      },
+      { signal }
+    );
+
+    // Pointer swipe / drag for infinite panning
+    let pointerStartX: number | null = null;
+    let dragMoved = false;
+
+    stage.addEventListener(
+      'pointerdown',
+      (e) => {
+        pointerStartX = e.clientX;
+        dragMoved = false;
       },
       { signal }
     );
 
     window.addEventListener(
-      'mouseup',
-      () => {
-        isDown = false;
+      'pointermove',
+      (e) => {
+        if (pointerStartX === null) return;
+        const dx = e.clientX - pointerStartX;
+        if (Math.abs(dx) > 8) {
+          dragMoved = true;
+        }
       },
       { signal }
     );
 
-    track.addEventListener(
-      'mousemove',
+    window.addEventListener(
+      'pointerup',
       (e) => {
-        if (!isDown) return;
-        e.preventDefault();
-        const x = e.pageX - track.offsetLeft;
-        track.scrollLeft = scrollLeft - (x - startX) * 1.2;
+        if (pointerStartX === null) return;
+        const dx = e.clientX - pointerStartX;
+        pointerStartX = null;
+        if (dx <= -40) {
+          step(1);
+        } else if (dx >= 40) {
+          step(-1);
+        }
       },
       { signal }
     );
@@ -127,4 +207,3 @@ const { slides } = Astro.props;
 
   document.addEventListener('astro:page-load', initGallery);
 </script>
-

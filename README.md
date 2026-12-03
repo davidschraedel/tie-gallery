@@ -1,6 +1,6 @@
 # Tie 2.0
 
-A lookbook for a tie that sits between a modern silk necktie and a string tie—short and minimal, rather than bold and large.
+A lookbook for a modern cravat—an intentional middle ground between a classic necktie and a slim cravat / string tie, ultra-slim, short, and made in matte natural cotton and wool.
 
 Built with Astro and Tailwind CSS v4.
 

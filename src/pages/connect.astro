@@ -1,8 +1,7 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-
-const portraitSrc =
-  'https://lh3.googleusercontent.com/aida/ALJJyrC4xQ16q1iV4gQF7nFFlYB2gLnSBe8nGxfAIXmFh46-LljGj0-6HFHge_T5-KuiustJr9Oe9718s7foD3zSP4MNK-aUVaBNIjrXIM5k8xugnWR3MH_46-LJjMAD-03wV8YmcehHj2CuV6oIkkaM3E9jbJ3HXeoN2dLuMYo1HQsGTZLSfWBhhKSoa09f_Q4JzAfB7va0638utqqmTmYyK484BVLuFJ_FU5DlvCWfebfd39HE6TFjXIBw';
+import authorPortrait from '../assets/author/author.jpeg';
 ---
 
 <BaseLayout
@@ -11,11 +10,12 @@ const portraitSrc =
 >
   <section class="max-w-md w-full flex flex-col items-center text-center gap-gutter-lg">
     <div class="w-44 h-44 bg-light-surface-container-low overflow-hidden">
-      <img
-        src={portraitSrc}
+      <Image
+        src={authorPortrait}
         alt="Portrait of David Schraedel in a minimal white studio"
+        widths={[176, 352]}
+        sizes="176px"
         loading="eager"
-        decoding="async"
         class="w-full h-full object-cover object-top"
       />
     </div>

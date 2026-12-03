@@ -1,0 +1,14 @@
+---
+interface Props {
+  year?: number;
+}
+
+const { year = 2026 } = Astro.props;
+---
+
+<footer class="w-full px-page-margin py-gutter-lg flex items-center justify-center">
+  <span class="font-label text-label-sm text-light-secondary">
+    &copy; {year} David Schraedel
+  </span>
+</footer>
+

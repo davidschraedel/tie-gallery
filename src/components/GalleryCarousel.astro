@@ -1,0 +1,130 @@
+---
+import { Image } from 'astro:assets';
+import type { GallerySlide } from '../data/gallery';
+
+interface Props {
+  slides: GallerySlide[];
+}
+
+const { slides } = Astro.props;
+---
+
+<section
+  aria-label="Tie 2.0 Lookbook Gallery"
+  aria-roledescription="carousel"
+  class="relative w-full"
+>
+  <button
+    id="pan-left"
+    type="button"
+    aria-label="Pan gallery left"
+    class="hidden md:inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-low/95 text-light-primary border border-light-outline-variant shadow-[0_4px_16px_rgba(51,75,55,0.06)] transition-transform duration-diamond-toggle hover:scale-105 hover:bg-light-secondary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary absolute left-page-margin top-1/2 -translate-y-1/2 z-20"
+  >
+    <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+  </button>
+
+  <div
+    id="gallery-track"
+    aria-live="polite"
+    class="flex items-center gap-gutter-xl overflow-x-auto scroll-smooth no-scrollbar px-page-margin md:px-24 snap-x snap-mandatory cursor-grab active:cursor-grabbing"
+  >
+    {slides.map((slide, index) => (
+      <div
+        role="group"
+        aria-roledescription="slide"
+        aria-label={`${index + 1} of ${slides.length}`}
+        class="shrink-0 w-[300px] sm:w-[380px] md:w-[440px] aspect-[3/4] snap-center bg-light-surface-container-low overflow-hidden"
+      >
+        {typeof slide.src === 'string' ? (
+          <img
+            src={slide.src}
+            alt={slide.alt}
+            loading={index === 0 ? 'eager' : 'lazy'}
+            decoding="async"
+            class="w-full h-full object-cover object-top select-none pointer-events-none"
+          />
+        ) : (
+          <Image
+            src={slide.src}
+            alt={slide.alt}
+            widths={[440, 880]}
+            sizes="(min-width: 768px) 440px, (min-width: 640px) 380px, 300px"
+            class="w-full h-full object-cover object-top select-none pointer-events-none"
+          />
+        )}
+      </div>
+    ))}
+  </div>
+
+  <button
+    id="pan-right"
+    type="button"
+    aria-label="Pan gallery right"
+    class="hidden md:inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-low/95 text-light-primary border border-light-outline-variant shadow-[0_4px_16px_rgba(51,75,55,0.06)] transition-transform duration-diamond-toggle hover:scale-105 hover:bg-light-secondary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary absolute right-page-margin top-1/2 -translate-y-1/2 z-20"
+  >
+    <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+  </button>
+</section>
+
+<script>
+  let galleryController: AbortController | null = null;
+
+  function initGallery() {
+    galleryController?.abort();
+    galleryController = new AbortController();
+    const { signal } = galleryController;
+
+    const track = document.getElementById('gallery-track');
+    const panLeft = document.getElementById('pan-left');
+    const panRight = document.getElementById('pan-right');
+    if (!track || !panLeft || !panRight) return;
+
+    const step = 472;
+    panLeft.addEventListener(
+      'click',
+      () => track.scrollBy({ left: -step, behavior: 'smooth' }),
+      { signal }
+    );
+    panRight.addEventListener(
+      'click',
+      () => track.scrollBy({ left: step, behavior: 'smooth' }),
+      { signal }
+    );
+
+    let isDown = false;
+    let startX = 0;
+    let scrollLeft = 0;
+
+    track.addEventListener(
+      'mousedown',
+      (e) => {
+        isDown = true;
+        startX = e.pageX - track.offsetLeft;
+        scrollLeft = track.scrollLeft;
+      },
+      { signal }
+    );
+
+    window.addEventListener(
+      'mouseup',
+      () => {
+        isDown = false;
+      },
+      { signal }
+    );
+
+    track.addEventListener(
+      'mousemove',
+      (e) => {
+        if (!isDown) return;
+        e.preventDefault();
+        const x = e.pageX - track.offsetLeft;
+        track.scrollLeft = scrollLeft - (x - startX) * 1.2;
+      },
+      { signal }
+    );
+  }
+
+  document.addEventListener('astro:page-load', initGallery);
+</script>
+

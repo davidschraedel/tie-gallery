@@ -1,0 +1,163 @@
+---
+interface NavItem {
+  href: string;
+  label: string;
+  icon: string;
+}
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const navItems: NavItem[] = [
+  { href: `${base}/`, label: 'Gallery', icon: 'home' },
+  { href: `${base}/design`, label: 'Our Design', icon: 'edit' },
+  { href: `${base}/connect`, label: "Let's Connect", icon: 'mail' },
+];
+
+const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+---
+
+<header class="w-full px-page-margin py-gutter-lg flex items-center justify-between relative z-40">
+  <a
+    href={`${base}/`}
+    class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-light-primary"
+  >
+    <span class="font-headline text-headline-sm text-light-primary tracking-tight">Tie 2.0</span>
+  </a>
+
+  <div class="relative inline-block">
+    <button
+      id="diamond-trigger"
+      type="button"
+      aria-haspopup="true"
+      aria-expanded="false"
+      aria-controls="nav-menu"
+      aria-label="Toggle navigation menu"
+      class="cursor-pointer inline-flex items-center justify-center w-10 h-10 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
+    >
+      <span
+        style="filter: drop-shadow(0 3px 3px rgba(27, 28, 26, 0.34)) drop-shadow(0 1px 1px rgba(51, 75, 55, 0.28));"
+        class="inline-flex items-center justify-center"
+        aria-hidden="true"
+      >
+        <svg
+          id="diamond-icon"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          class="transition-transform duration-diamond-toggle ease-diamond-toggle"
+        >
+          <rect
+            x="4.5"
+            y="4.5"
+            width="15"
+            height="15"
+            rx="1.75"
+            transform="rotate(45 12 12)"
+            fill="currentColor"
+            class="text-light-primary"
+          ></rect>
+        </svg>
+      </span>
+    </button>
+
+    <ul
+      role="menu"
+      id="nav-menu"
+      hidden
+      class="nav-gloss absolute right-0 mt-gutter-sm w-10 flex flex-col items-center gap-gutter-xs py-gutter-sm z-50"
+    >
+      {navItems.map((item) => {
+        const isCurrent = currentPath === (item.href.replace(/\/+$/, '') || '/');
+        return (
+          <li role="menuitem" class="relative">
+            <a
+              href={item.href}
+              aria-current={isCurrent ? 'page' : undefined}
+              aria-label={item.label}
+              class:list={[
+                'group relative flex items-center justify-center w-10 h-10 rounded-full transition-all duration-menu-reveal hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary',
+                isCurrent
+                  ? 'text-light-primary'
+                  : 'text-light-on-surface-variant/70 hover:text-light-primary',
+              ]}
+            >
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">
+                {item.icon}
+              </span>
+              <span class="sr-only">{item.label}</span>
+              <span
+                role="tooltip"
+                class="pointer-events-none absolute right-full mr-2 whitespace-nowrap font-label text-label-sm text-light-primary opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-menu-reveal"
+              >
+                {item.label}
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</header>
+
+<script>
+  let controller: AbortController | null = null;
+
+  function initNavbar() {
+    controller?.abort();
+    controller = new AbortController();
+    const { signal } = controller;
+
+    const trigger = document.getElementById('diamond-trigger');
+    const icon = document.getElementById('diamond-icon');
+    const menu = document.getElementById('nav-menu');
+    if (!trigger || !icon || !menu) return;
+
+    let isOpen = false;
+
+    function setMenuState(open: boolean) {
+      isOpen = open;
+      trigger?.setAttribute('aria-expanded', String(open));
+      if (open) {
+        menu?.removeAttribute('hidden');
+        if (icon) icon.style.transform = 'rotate(135deg)';
+      } else {
+        menu?.setAttribute('hidden', '');
+        if (icon) icon.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    trigger.addEventListener(
+      'click',
+      (e) => {
+        e.stopPropagation();
+        setMenuState(!isOpen);
+      },
+      { signal }
+    );
+
+    document.addEventListener(
+      'click',
+      (e) => {
+        if (isOpen && e.target instanceof Node && !menu.contains(e.target) && !trigger.contains(e.target)) {
+          setMenuState(false);
+        }
+      },
+      { signal }
+    );
+
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key === 'Escape' && isOpen) {
+          setMenuState(false);
+          trigger.focus();
+        }
+      },
+      { signal }
+    );
+  }
+
+  document.addEventListener('astro:page-load', initNavbar);
+</script>
+

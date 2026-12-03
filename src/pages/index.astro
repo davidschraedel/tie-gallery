@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GalleryCarousel from '../components/GalleryCarousel.astro';
+import { gallerySlides } from '../data/gallery';
+---
+
+<BaseLayout
+  title="Tie 2.0 — Gallery"
+  description="Tie 2.0 minimal white studio lookbook gallery."
+  mainClass="flex-1 flex flex-col items-center justify-center w-full py-gutter-md"
+>
+  <GalleryCarousel slides={gallerySlides} />
+</BaseLayout>
+

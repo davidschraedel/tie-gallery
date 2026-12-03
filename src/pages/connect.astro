@@ -1,0 +1,41 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import authorPortrait from '../assets/author/author.jpeg';
+---
+
+<BaseLayout
+  title="Tie 2.0 — Let's Connect"
+  description="Reach out to David Schraedel about Tie 2.0."
+>
+  <section class="max-w-md w-full flex flex-col items-center text-center gap-gutter-lg">
+    <div class="w-44 h-44 bg-light-surface-container-low overflow-hidden">
+      <Image
+        src={authorPortrait}
+        alt="Portrait of David Schraedel in a minimal white studio"
+        widths={[176, 352]}
+        sizes="176px"
+        loading="eager"
+        class="w-full h-full object-cover object-top"
+      />
+    </div>
+
+    <div class="flex flex-col gap-gutter-sm">
+      <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-primary">
+        David Schraedel
+      </h1>
+
+      <p class="font-body text-body-lg text-light-on-surface text-pretty">
+        If you have questions or want to chat about Tie 2.0, feel free to send me a note.
+      </p>
+    </div>
+
+    <a
+      href="mailto:david@schraedel.design"
+      class="font-mono text-mono-md text-light-primary border-b border-light-secondary hover:border-light-primary pb-gutter-xs transition-colors duration-diamond-toggle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-light-primary"
+    >
+      david@schraedel.design
+    </a>
+  </section>
+</BaseLayout>
+

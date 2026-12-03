@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<BaseLayout
+  title="Tie 2.0 — Our Design"
+  description="The design idea behind Tie 2.0."
+>
+  <article class="max-w-xl w-full flex flex-col gap-gutter-lg">
+    <h1 class="font-display text-display-lg-mobile md:text-display-lg text-light-primary text-balance">
+      Relaxed, Unforced Tailoring.
+    </h1>
+
+    <p class="font-body text-body-lg text-light-on-surface text-pretty">
+      Tie 2.0 is a modern cravat—an intentional middle ground between a classic necktie and a
+      string tie—worn inside the buttoned collar of a dress shirt by anyone. Small, ultra-slim
+      (under an inch wide), and noticeably short, it ends high on the upper chest above the breast
+      line.
+    </p>
+
+    <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+      With a tiny knot and light, unlined construction, its two narrow tails separate, curve, and
+      flutter organically rather than hanging stiff and perpendicular or puffing out wide—keeping
+      the clean collar framing of a tie without the formality, bulk, or stiffness.
+    </p>
+
+    <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+      Rendered exclusively in matte, tactile natural cotton and wool fabrics—twill, chambray,
+      poplin, flannel, herringbone, and lambswool, with no silk sheen—across earthy, botanical,
+      neutral, deep, and sunset-inspired tones.
+    </p>
+
+    <div class="pt-gutter-sm">
+      <a
+        href={`${base}/`}
+        class="inline-flex items-center gap-gutter-sm text-light-primary border-b border-light-secondary pb-gutter-xs transition-opacity duration-diamond-toggle hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-light-primary"
+      >
+        <span class="font-label text-label-lg">View the Gallery</span>
+        <span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_forward</span>
+      </a>
+    </div>
+  </article>
+</BaseLayout>
+

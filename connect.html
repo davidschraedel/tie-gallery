@@ -147,6 +147,20 @@
       direction: ltr;
       vertical-align: middle;
     }
+    #nav-menu[hidden] { display: none; }
+    .nav-gloss::before {
+      content: "";
+      position: absolute;
+      inset: -8px -6px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.72) 0%, rgba(245, 243, 240, 0.35) 55%, rgba(255, 255, 255, 0) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 45%, transparent 100%);
+      mask-image: radial-gradient(ellipse at center, black 45%, transparent 100%);
+      pointer-events: none;
+      z-index: -1;
+    }
   </style>
 </head>
 
@@ -175,28 +189,26 @@
           </svg>
         </button>
 
-        <ul role="menu" id="nav-menu" hidden
-          class="absolute right-0 mt-gutter-sm w-44 bg-light-surface-container-lowest border border-light-outline-variant rounded-sm shadow-[0_12px_32px_rgba(51,75,55,0.08)] py-gutter-sm z-50">
-          <li role="menuitem">
-            <a href="index.html"
-              class="block px-gutter-md py-gutter-sm hover:bg-light-secondary-container transition-colors duration-menu-reveal">
-              <span data-design-text-token="label-lg"
-                class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Gallery</span>
+        <ul role="menu" id="nav-menu" hidden class="nav-gloss absolute right-0 mt-gutter-sm w-10 flex flex-col items-center gap-gutter-xs py-gutter-sm z-50">
+          <li role="menuitem" class="relative">
+            <a href="index.html" aria-label="Gallery" class="group relative flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface-variant/70 hover:text-light-primary transition-all duration-menu-reveal hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+              <span class="sr-only">Gallery</span>
+              <span role="tooltip" class="pointer-events-none absolute right-full mr-2 whitespace-nowrap font-label text-label-sm text-light-primary opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-menu-reveal">Gallery</span>
             </a>
           </li>
-          <li role="menuitem">
-            <a href="design.html"
-              class="block px-gutter-md py-gutter-sm hover:bg-light-secondary-container transition-colors duration-menu-reveal">
-              <span data-design-text-token="label-lg"
-                class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Design
-                Idea</span>
+          <li role="menuitem" class="relative">
+            <a href="design.html" aria-label="Design Idea" class="group relative flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface-variant/70 hover:text-light-primary transition-all duration-menu-reveal hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">edit</span>
+              <span class="sr-only">Design Idea</span>
+              <span role="tooltip" class="pointer-events-none absolute right-full mr-2 whitespace-nowrap font-label text-label-sm text-light-primary opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-menu-reveal">Design Idea</span>
             </a>
           </li>
-          <li role="menuitem">
-            <a href="connect.html" aria-current="page"
-              class="block px-gutter-md py-gutter-sm hover:bg-light-secondary-container transition-colors duration-menu-reveal">
-              <span data-design-text-token="label-lg"
-                class="font-label text-label-lg text-light-primary underline underline-offset-4">Reach Out</span>
+          <li role="menuitem" class="relative">
+            <a href="connect.html" aria-current="page" aria-label="Reach Out" class="group relative flex items-center justify-center w-10 h-10 rounded-full text-light-primary transition-transform duration-menu-reveal hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">mail</span>
+              <span class="sr-only">Reach Out</span>
+              <span role="tooltip" class="pointer-events-none absolute right-full mr-2 whitespace-nowrap font-label text-label-sm text-light-primary opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-menu-reveal">Reach Out</span>
             </a>
           </li>
         </ul>

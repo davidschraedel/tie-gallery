@@ -5,10 +5,12 @@ interface NavItem {
   icon: string;
 }
 
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
 const navItems: NavItem[] = [
-  { href: '/', label: 'Gallery', icon: 'home' },
-  { href: '/design', label: 'Our Design', icon: 'edit' },
-  { href: '/connect', label: "Let's Connect", icon: 'mail' },
+  { href: `${base}/`, label: 'Gallery', icon: 'home' },
+  { href: `${base}/design`, label: 'Our Design', icon: 'edit' },
+  { href: `${base}/connect`, label: "Let's Connect", icon: 'mail' },
 ];
 
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
@@ -16,7 +18,7 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 
 <header class="w-full px-page-margin py-gutter-lg flex items-center justify-between relative z-40">
   <a
-    href="/"
+    href={`${base}/`}
     class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-light-primary"
   >
     <span class="font-headline text-headline-sm text-light-primary tracking-tight">Tie 2.0</span>
@@ -66,7 +68,7 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
       class="nav-gloss absolute right-0 mt-gutter-sm w-10 flex flex-col items-center gap-gutter-xs py-gutter-sm z-50"
     >
       {navItems.map((item) => {
-        const isCurrent = currentPath === item.href;
+        const isCurrent = currentPath === (item.href.replace(/\/+$/, '') || '/');
         return (
           <li role="menuitem" class="relative">
             <a

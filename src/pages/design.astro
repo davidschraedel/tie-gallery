@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <BaseLayout
@@ -32,7 +33,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
     <div class="pt-gutter-sm">
       <a
-        href="/"
+        href={`${base}/`}
         class="inline-flex items-center gap-gutter-sm text-light-primary border-b border-light-secondary pb-gutter-xs transition-opacity duration-diamond-toggle hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-light-primary"
       >
         <span class="font-label text-label-lg">View the Gallery</span>
